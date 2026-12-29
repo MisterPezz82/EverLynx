@@ -44,4 +44,10 @@ Gauntlet, Blue Lightning, NFL Football, Ninja Gaiden III and Centipede then pass
 
 The 102 × 160 game window leaves 32 lines above and below it. The first implementation took more than a second to draw the grips after the core had started. We moved the work to loading or pause and reused one set of 384 tiles for both directions. The D-pad sits above the picture clockwise and below it anticlockwise.
 
-MAME showed a completed frame every two vertical blanks in all five display checks. The previews use a flat test colour. These shells still need a console test.
+MAME showed a completed frame every two vertical blanks in all five display checks. The previews use a flat test colour.
+
+## v0.2 | Cartridge saves and bank switching
+
+The builder writes shared defaults into both file handlers. Per-game settings keep their original storage location. EEPROM data lives in a separate part of the same battery RAM allocation. The direct loader recognises 510 payloads.
+
+The board simulation exercised five serial memory sizes in both word widths. Synthetic Lynx CPU programs checked bank selection and EEPROM recovery after reset with Turbo on and off. The FPGA build uses 12,123 of 15,408 logic elements.

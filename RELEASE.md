@@ -1,8 +1,10 @@
-# EverLynx v0.1
+# EverLynx v0.2
 
 Play Atari Lynx cartridges on your Mega Drive or Genesis with a **Mega EverDrive Pro**. The FPGA runs Robert Peip’s MiSTer Lynx core. Your console draws the picture with its own VDP.
 
 **[Open the SD card builder](https://misterpezz82.github.io/EverLynx/EverLynx-Builder.html)** · [Installation guide and controls](https://github.com/MisterPezz82/EverLynx#get-playing)
+
+![EverLynx](https://raw.githubusercontent.com/MisterPezz82/EverLynx/v0.2/docs/images/launch.png)
 
 ## Start here
 
@@ -15,17 +17,19 @@ Play Atari Lynx cartridges on your Mega Drive or Genesis with a **Mega EverDrive
 ## What’s included
 
 - One builder for headered and raw .lnx and .lyx games up to 512 KiB.
-- 509 payload checksums for direct loading, including different revisions.
+- EEPROM saves in compatible games and AUDIN banking for cartridges such as Alpine Games.
+- Choose shared bezel and Turbo defaults in the builder. Save Settings overrides them per game.
+- 510 payload checksums for direct loading, including different revisions.
 - Auto rotation, a matching D-pad and per-game settings. Press Z or hold A alone on a three-button pad.
 - Classic, Midnight and Off, plus optional CPU/GPU Turbo.
 
-![RoadBlasters frame replay](https://raw.githubusercontent.com/MisterPezz82/EverLynx/v0.1/docs/images/classic.png)
-![Settings menu](https://raw.githubusercontent.com/MisterPezz82/EverLynx/v0.1/docs/images/menu.png)
+![RoadBlasters frame replay](https://raw.githubusercontent.com/MisterPezz82/EverLynx/v0.2/docs/images/classic.png)
+![Settings menu](https://raw.githubusercontent.com/MisterPezz82/EverLynx/v0.2/docs/images/menu.png)
 
 ## Early release notes
 
-Gauntlet, Blue Lightning, NFL Football, Ninja Gaiden III and Centipede passed console checks with the new loader. The rotating shells were added afterward and tested in MAME. The images above show a frame replay and a simulated menu.
+Gauntlet, Blue Lightning, NFL Football, Ninja Gaiden III and Centipede passed console checks with the direct loader. MAME verified both portrait bezels. In simulation the Lynx CPU switched banks and recovered EEPROM data across resets in Normal and Turbo modes. The images above show a frame replay and a simulated menu.
 
-Expect some bugs. Unrecognised files can still hit a file-size error or return to the menu. EEPROM, AUDIN switching, ComLynx and save states are unsupported. [Report an issue](https://github.com/MisterPezz82/EverLynx/issues/new/choose) with your console, OS, game revision and last visible message. Please leave out BIOS files, games and generated ZIPs.
+Expect some bugs. Unrecognised files can still hit a file-size error or return to the menu. LynxSD, ComLynx and save states are unsupported. [Report an issue](https://github.com/MisterPezz82/EverLynx/issues/new/choose) with your console, OS, game revision and last visible message. Please leave out BIOS files, games and generated ZIPs.
 
 Thanks to Robert Peip, the MiSTer community and Krikzz.

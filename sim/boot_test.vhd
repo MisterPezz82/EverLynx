@@ -23,7 +23,7 @@ begin
  ram(to_integer(unsigned(ra)))<=rd;writes<=writes+1;
  end if;end process;
  clk<=not clk after 7812500 fs;
- dut:entity work.everlynx port map(ra,rd,rq,drive,we,clk,rst,'0',a,req,dat,ack,size,addr,word,hw,wr,'0',"000000000" ,x,rgb,px,open,open);
+ dut:entity work.everlynx port map(ra,rd,rq,drive,we,clk,rst,'0',a,req,dat,ack,size,addr,word,hw,wr,'0',"000000000" ,x,rgb,px,open,open,'0','1',open,open,open);
  process
  file bf:raw open read_mode is bios;
  file cf:raw open read_mode is cart;

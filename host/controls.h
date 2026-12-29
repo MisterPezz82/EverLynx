@@ -1,5 +1,11 @@
 // Raw MD pad bits: up down left right B C A Start.
 typedef struct {u16 held,menu,bezel,prev,wait_release,row,orientation,turbo,save,choice,automatic,warnings;} Controls;
+// Two ASCII digits in the app header. Saved per-game values take priority.
+static inline void core_options(Controls *s,u16 w){
+ s->bezel=(w>>8)-'0';
+ if(s->bezel>2)s->bezel=0;
+ s->turbo=(w&255)=='1';
+}
 static inline u16 setting_word(const Controls *s){
  u16 v=(s->bezel!=0)|(s->choice<<1)|(s->turbo<<3);
  return 0xa500|((v^(s->bezel==2?5:15))<<4)|v;

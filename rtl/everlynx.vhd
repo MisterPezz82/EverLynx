@@ -14,12 +14,15 @@ entity everlynx is
       pad:in std_logic_vector(8 downto 0);
       pixel_addr:out integer range 0 to 16319;
       rgb:out std_logic_vector(11 downto 0);pixel_write:out std_logic;
-      left,right:out std_logic_vector(15 downto 0));
+      left,right:out std_logic_vector(15 downto 0);
+      ee_enable,ee_do:in std_logic:='0';
+      ee_cs,ee_sk,ee_di:out std_logic);
 end;
 architecture ported of everlynx is
 begin
  -- The MD presents the first byte on D15..8. MiSTer loads low byte first.
  core:entity work.lynxtop port map(
+ ee_enable=>ee_enable,ee_do=>ee_do,ee_cs=>ee_cs,ee_sk=>ee_sk,ee_di=>ee_di,
  ram_a=>ram_a,ram_d=>ram_d,ram_q=>ram_q,ram_drive=>ram_drive,ram_write=>ram_write,
  clk=>clk64,reset_in=>reset,pause_in=>freeze,
  rom_addr=>cart_addr,rom_byte=>cart_byte,rom_req=>cart_read,rom_ack=>cart_ack,

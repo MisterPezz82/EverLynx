@@ -13,12 +13,18 @@ label{display:block;font-weight:650}input{display:block;border:1px dashed #888;w
 button,input::file-selector-button{padding:12px 18px;background:#ffb52c;font:bold 15px system-ui;border:none;border-radius:6px;color:#151515;cursor:pointer}
 button{width:100%;margin-top:14px}button:disabled{background:#47494b;color:#b7b7b7;cursor:default}output{white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere;color:#ffe0a8}
 ol{padding-left:22px}li{margin:8px 0}summary{cursor:pointer}footer{color:#999;font-size:13px;margin:30px 0}
+select{display:block;margin:4px 0 10px;padding:8px;width:100%;font:inherit;background:#141516;color:white;border:1px solid #888;border-radius:6px}
+details{margin:16px 0}summary{color:#ffbc37}
 </style>
 <main><header><strong>EVER<b>LYNX</b></strong></header>
-<h1>Build your SD card files</h1><small>MEGA EVERDRIVE PRO · v0.1</small>
+<h1>Build your SD card files</h1><small>MEGA EVERDRIVE PRO · v0.2</small>
 <p><b>Bring your own Atari Lynx BIOS.</b> No BIOS or games are included. Use your own 512-byte boot ROM, usually called <code>lynxboot.img</code>. Unzip it first. Your browser checks it locally and never uploads it.</p>
 <section><label for="bios">1. Select your extracted BIOS file</label>
 <input type="file" id="bios"><output id="result" aria-live="polite">Any filename works. The contents must match a recognised image.</output>
+<details><summary>Optional defaults for all games</summary>
+<p>These apply to both file types. Saved settings for an individual game take priority. Rotation stays on Auto unless you override it in-game.</p><p>Games with supported EEPROM manage their own saves. Save Settings stores only your menu preferences for that game.</p>
+<label for="skin">Bezel</label><select id="skin"><option value="0">Classic</option><option value="1">Midnight</option><option value="2">Off</option></select>
+<label for="speed">CPU/GPU Turbo</label><select id="speed"><option value="0">Off</option><option value="1">On</option></select></details>
 <button disabled id="save">Download EverLynx ZIP</button></section>
 <h2>2. Install on your SD card</h2>
 <ol><li>Once the BIOS is recognised, click <b>Download EverLynx ZIP</b>. Find <code>EverLynx-SD.zip</code> in Downloads and extract it on your computer.</li>
@@ -26,7 +32,7 @@ ol{padding-left:22px}li{margin:8px 0}summary{cursor:pointer}footer{color:#999;fo
 <li>From the extracted <code>MEGA/edapp</code> folder, copy <b>both</b> folders, <code>lnx</code> and <code>lyx</code>, into the card’s <code>MEGA/edapp</code>. Overwrite the EverLynx files if updating. Keep all other folders. Check you have <code>MEGA/edapp/lnx/app.md</code> and <code>MEGA/edapp/lyx/app.md</code>.</li>
 <li>Create a <code>Lynx</code> folder next to <code>MEGA</code>. Put your extracted <code>.lnx</code> or <code>.lyx</code> games there. Eject the card safely. With the console off, insert the card, power on and select a game from <code>Lynx</code>.</li>
 <li>Press Z for settings, or hold A on a three-button pad. Orientation defaults to Auto. Override it per game with None, Clockwise or Anticlockwise and select Save Settings.</li></ol>
-<details><summary>Which BIOS images work?</summary><p>The standard 512-byte image matches Libretro’s lynxboot.img and MAME’s lynxa.bin. MAME also lists a distinct lynx.bin. The alternate image is experimental and has not been tested here. Unknown images are rejected.</p></details>
+<details><summary>Which BIOS images work?</summary><p>The standard 512-byte image matches Libretro’s lynxboot.img and MAME’s lynxa.bin. MAME also lists a distinct lynx.bin. The alternate image is experimental. We recommend the standard image. Unknown images are rejected.</p></details>
 <footer>PEZZ82 &nbsp; / &nbsp;  Your generated ZIP includes your BIOS. Share the HTML builder instead. · <a style="color:#ffbc37" href="https://github.com/MisterPezz82/EverLynx">Full guide</a></footer></main>
 <script>
 const standard='e4ed47fae31693e016b081c6bda48da5b70d7ccb',alternate='de60f2263851bbe10e5801ef8f6c357a4bc077e6';
@@ -37,10 +43,11 @@ async function identify(bytes){
  if(hash!==standard && hash!==alternate)throw Error('Unknown boot image. Check your BIOS dump.\nSHA-1 '+hash);
  return hash;
 }
-function build(bytes){
+function build(bytes,skin=0,speed=0){
  const zip=Uint8Array.from(atob('@ARCHIVE@'),c=>c.charCodeAt(0));
  const indexes=@INDEXES@;
  const app=zip.subarray(indexes[0][0],indexes[0][0]+16384);
+ app[0x1e8]=48+skin;app[0x1e9]=48+speed;
  app.set(bytes,0x3e00);
  let sum=0;
  for(let i=512;i<app.length;i+=2)sum+=256*app[i]+app[i+1];
@@ -65,13 +72,13 @@ input.onchange=async()=>{
   const bytes=new Uint8Array(await file.arrayBuffer()),hash=await identify(bytes);
   if(version!==id)return;
   selected=bytes;save.disabled=false;
-  result.textContent=(hash===standard?'Standard BIOS recognised.':'Experimental BIOS recognised. Hardware compatibility unverified.')+'\nSHA-1 '+hash;
+  result.textContent=(hash===standard?'Standard BIOS recognised.':'Experimental BIOS recognised. Standard BIOS recommended.')+'\nSHA-1 '+hash;
  }catch(e){if(version===id)result.textContent=e.message}
 };
 save.onclick=()=>{
  if(!selected)return;
  const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([build(selected)],{type:'application/zip'}));
+ a.href=URL.createObjectURL(new Blob([build(selected,+document.querySelector("#skin").value,+document.querySelector("#speed").value)],{type:'application/zip'}));
  a.download='EverLynx-SD.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 </script></html>

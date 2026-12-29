@@ -93,13 +93,17 @@ void launch(void){
   crc=uploaded_crc();
  }
  identify_cart(&cart,crc);
+ IO(0x54)=eeprom_kind(cart.eeprom);
  while(pos<(cart.padded>>1)){IO(0x4e)=0xffff;pos++;}
  // Both file formats use payload address zero and identical bank setup.
  IO(0x44)=cart.page0<<8;IO(0x46)=cart.page0>>8;
  IO(0x48)=0;
- IO(0x4c)=0;IO(0x4c)=1;IO(0x4c)=cart.page0>>8;IO(0x4c)=cart.page1>>8;
+ // The first synthetic header word selects AUDIN on the stripped payload.
+ IO(0x4c)=cart.audin;IO(0x4c)=1;IO(0x4c)=cart.page0>>8;IO(0x4c)=cart.page1>>8;
  status("WAITING FOR CORE");
+ extern const u16 core_defaults;
  Controls state={0};
+ core_options(&state,core_defaults);
  u16 stage=0;
  state.warnings=cart.warnings;
  restore(&state,IO(0x50),cart.automatic);

@@ -6,7 +6,7 @@ module altpll #(parameter operation_mode="",inclk0_input_frequency=0,
  assign clk={4'b0,inclk[0]};
  assign locked=1;
 endmodule
-module everlynx(input clk64,reset,freeze,turbo_enable,header_write,boot_write,
+module everlynx(input ee_enable,ee_do,output reg ee_cs=0,ee_sk=0,ee_di=0,input clk64,reset,freeze,turbo_enable,header_write,boot_write,
  input [19:0] file_size,load_address,input [15:0] md_word,input [8:0] pad,
  input [7:0] ram_q,cart_byte,input cart_ack,
  output [15:0] ram_a,left,right,output [7:0] ram_d,output ram_drive,ram_write,
@@ -33,8 +33,17 @@ module board_test;
  wire [15:0] bus,ps,brm,source;
  assign source=(!dut.PSR0_CEn && !dut.PSR0_OEn)?16'h2700:16'hzzzz;
  reg [15:0] battery=16'hffff;
- assign brm=!dut.BRM_OEn?battery:16'hzzzz;
- always @(posedge clk)if(!dut.BRM_WEn)battery<=brm;
+ reg [15:0] saves[0:2047];
+ wire [17:0] address=dut.BRM_A;
+ assign brm=!dut.BRM_OEn?(address==0?battery:saves[address[10:0]]):16'hzzzz;
+ always @(posedge clk)if(!dut.BRM_WEn)begin
+  if(!dut.BRM_OEn || dut.BRM_LBn || dut.BRM_UBn)$fatal(1,"BRM contention");
+  if(address==0)battery<=brm;
+  else begin
+   if(address<2048 || address>4095 || brm[15:8]!==8'he5)$fatal(1,"EEPROM range");
+   saves[address[10:0]]<=brm;
+  end
+ end
  wire [21:0] pa;
  wire we,oe,ce;
  assign bus=wr?d:16'hzzzz;
@@ -60,6 +69,7 @@ module board_test;
   repeat(7)@(negedge clk);
   if(!dut.system_i.ack || dut.system_i.value!==expected)$fatal(1,"ROM byte");
  end endtask
+ `include "sim/eeprom_tasks.svh"
  initial begin
   dut.hold_reset=2;
   repeat(15)@(negedge clk);
@@ -84,6 +94,7 @@ module board_test;
   put('h50,'ha53c);rd=1;#2;
   if(bus!==16'ha53c)$fatal(1,"settings readback");
   rd=0;
+  test_saves();
   put('h40,0);put('h48,0);put('h44,9);put('h46,0);
   put('h4e,16'h3132);put('h4e,16'h3334);put('h4e,16'h3536);put('h4e,16'h3738);put('h4e,16'h39ff);
   repeat(4)@(negedge clk);

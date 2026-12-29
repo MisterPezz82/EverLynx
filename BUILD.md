@@ -10,12 +10,13 @@ Use Python 3, GCC, GHDL with VHDL 2008 support, Icarus Verilog, the m68k-linux-g
 
 ```sh
 bash tools/check.sh
+bash tools/save_cpu.sh  # requires Verilator
 bash tools/link.sh
 bash tools/board.sh
 python3 tools/builder.py
 ```
 
-Check build/board.log and the fit and timing summaries in build/board. The target is the EP4CE15F23C8. The current build uses 11,771 of 15,408 logic elements with +2.708 ns worst constrained setup and +0.156 ns hold slack. External bus timing and actual firmware behaviour still need hardware verification.
+Check build/board.log and the fit and timing summaries in build/board. The target is the EP4CE15F23C8. The current build uses 12,123 of 15,408 logic elements with +2.667 ns worst constrained setup and +0.162 ns hold slack. External bus timing and actual firmware behaviour still need hardware verification.
 
 The output is build/EverLynx-Builder.html. The page embeds an empty BIOS slot, launcher, mapper and configuration for both extensions. Copy a verified builder to docs/EverLynx-Builder.html to refresh the static site.
 

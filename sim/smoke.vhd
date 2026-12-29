@@ -28,7 +28,7 @@ begin
  ram(to_integer(unsigned(ra)))<=rd;
  end if;end process;
  clk<=not clk after 7812500 fs;
- dut:entity work.everlynx port map(ra,rd,rq,drive,we,clk,rst,'0',a,req,x"5a",ack,x"20040",addr,word,hw,wr,speed,"000000000" ,open,open,open,open,open);
+ dut:entity work.everlynx port map(ra,rd,rq,drive,we,clk,rst,'0',a,req,x"5a",ack,x"20040",addr,word,hw,wr,speed,"000000000" ,open,open,open,open,open,'0','1',open,open,open);
  process
  procedure send(i,n:natural) is begin
  addr<=std_logic_vector(to_unsigned(i,20));word<=std_logic_vector(to_unsigned(n,16));wait until rising_edge(clk);end;

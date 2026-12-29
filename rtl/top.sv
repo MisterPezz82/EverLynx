@@ -152,6 +152,15 @@ module top(
     wire wr=ws[1] && !ws[2] && !reset;
     wire [7:0] port={addr[7:1],1'b0};
     reg run=0,freeze=0,turbo=0,portrait=0;
+    wire operating=run && !reset;
+    reg [3:0] ee_kind=0;
+    wire ee_cs,ee_sk,ee_di,ee_do,ee_active,ee_oe,ee_we,ee_drive;
+    wire [10:0] ee_addr;
+    wire [15:0] ee_data;
+    wire ee_enable=ee_kind[2:0]!=0;
+    lynx_eeprom eeprom(.clk(ck),.reset(!operating),.kind(ee_kind),
+      .cs(ee_cs),.sk(ee_sk),.di(ee_di),.dout(ee_do),.active(ee_active),
+      .addr(ee_addr),.din(BRM_D),.data(ee_data),.oe(ee_oe),.we(ee_we),.drive(ee_drive));
     reg [2:0] saving=0;
     reg [15:0] settings;
     wire settings_read=!MD_CELn && !MD_OEn && MD_A[23:1]==23'h190028 && saving==0;
@@ -162,13 +171,14 @@ module top(
     reg [2:0] upload=0;
     reg [18:0] dest;
     always @(posedge ck)begin
-      if(reset)begin saving<=0;turbo<=0;portrait<=0;run<=0;freeze<=0;pad<=0;size<=0;pointer<=0;upload<=0;end
+      if(reset)begin ee_kind<=0;saving<=0;turbo<=0;portrait<=0;run<=0;freeze<=0;pad<=0;size<=0;pointer<=0;upload<=0;end
       else begin
         if(saving!=0)saving<=saving-1'b1;
         if(upload!=0)upload<=upload-1'b1;
         if(wr)case(port)
           8'h40:begin run<=data[0];freeze<=data[1];turbo<=data[2];portrait<=data[3];end
-          8'h50:if(freeze && run && saving==0 && data[15:8]==8'ha5)begin
+          8'h54:if(!run)ee_kind<=data[3:0];
+          8'h50:if(freeze && run && !ee_active && saving==0 && data[15:8]==8'ha5)begin
             settings<=data;saving<=7;
           end
           8'h42:pad<=data[8:0];
@@ -187,8 +197,9 @@ module top(
     wire [7:0] rd;
     wire drive,we,ready,overflow,select_video,rom_ce_n;
     wire [18:0] rom_word;
-    wire operating=run && !reset;
-    lynx_system system_i(.clk64(ck),.reset(!operating),.freeze(freeze),.turbo(turbo),.portrait(portrait),
+
+    lynx_system system_i(.ee_enable(ee_enable),.ee_do(ee_do),.ee_cs(ee_cs),.ee_sk(ee_sk),.ee_di(ee_di),
+      .clk64(ck),.reset(!operating),.freeze(freeze),.turbo(turbo),.portrait(portrait),
       .boot_write(wr && !run && port==8'h4a),.header_write(wr && !run && port==8'h4c),
       .file_size(size),.load_address(pointer),.md_word(data),.pad(pad),
       .left(left),.right(right),.ram_a(ra),.ram_q(SRM_D[7:0]),.ram_d(rd),.ram_drive(drive),.ram_write(we),
@@ -250,11 +261,12 @@ module top(
     assign SRM_WEn=!(operating && we);
     assign SRM_LBn=!operating;
     assign SRM_UBn=1;
-    assign BRM_A=0;
-    assign BRM_D=saving!=0?settings:16'hzzzz;
-    assign BRM_OEn=!settings_read;
-    assign BRM_WEn=!(saving>=2 && saving<=6);
-    assign BRM_LBn=!settings_read && saving==0;
+    // Settings remain at word zero. A frozen cartridge cannot start a new command.
+    assign BRM_A=ee_active?{7'd1,ee_addr}:18'd0;
+    assign BRM_D=ee_active?(ee_drive?ee_data:16'hzzzz):saving!=0?settings:16'hzzzz;
+    assign BRM_OEn=ee_active?!ee_oe:!settings_read;
+    assign BRM_WEn=ee_active?!ee_we:!(saving>=2 && saving<=6);
+    assign BRM_LBn=!ee_active && !settings_read && saving==0;
     assign BRM_UBn=BRM_LBn;
     assign DAC_SCLK=1;
     lynx_audio dac(.clk(ck),.enabled(operating && !freeze),.left($signed(left)>>>2),.right($signed(right)>>>2),

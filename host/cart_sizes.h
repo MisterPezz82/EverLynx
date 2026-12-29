@@ -186,7 +186,7 @@ static const u32 carts512[]={
  0x2393135f, // pitfight
  0x2455b6cf, // connors
  0x4ea845da, // zaku
- 0x95a1ea09, // alpineg
+ 0x95a1ea09,0x6be0e860, // Alpine Games (two raw revisions)
  0xa0c59271, // weltensc
  0xae8c70f0, // eyebehol
  0xd659adf8, // othello

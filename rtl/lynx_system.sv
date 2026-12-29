@@ -1,5 +1,6 @@
 // Core-side integration. Host interface must be synchronised to clk64.
 module lynx_system(
+ input wire ee_enable,ee_do,output wire ee_cs,ee_sk,ee_di,
  input wire clk64,reset,freeze,turbo,portrait,header_write,boot_write,md_write,
  input wire [19:0] file_size,load_address,
  input wire [15:0] md_word,input wire [8:0] pad,
@@ -32,7 +33,8 @@ module lynx_system(
    if(wait_rom==1)begin value<=odd?rom_data[7:0]:rom_data[15:8];ack<=1;end
   end
  end
- everlynx core(.clk64(clk64),.reset(reset),.freeze(freeze),.turbo_enable(turbo),.ram_a(ram_a),.ram_d(ram_d),.ram_q(ram_q),
+ everlynx core(.ee_enable(ee_enable),.ee_do(ee_do),.ee_cs(ee_cs),.ee_sk(ee_sk),.ee_di(ee_di),
+ .clk64(clk64),.reset(reset),.freeze(freeze),.turbo_enable(turbo),.ram_a(ram_a),.ram_d(ram_d),.ram_q(ram_q),
  .ram_drive(ram_drive),.ram_write(ram_write),.cart_addr(cart_addr),.cart_read(cart_read),
  .cart_byte(value),.cart_ack(ack),.file_size(file_size),.load_address(load_address),
  .md_word(md_word),.header_write(header_write),.boot_write(boot_write),.pad(pad),

@@ -16,6 +16,9 @@
 .word 0
 .ascii "J               "
 .long 0,0x3fff,0xff0000,0xffffff
+.org 0x1e8,32
+.global core_defaults
+core_defaults: .ascii "00"
 .org 0x1f0,32
 .ascii "JUE             "
 start:

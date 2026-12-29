@@ -6,7 +6,7 @@
 
 EverLynx runs Robert Peip’s MiSTer Lynx core on the FPGA inside the cartridge. The Mega Drive’s 68000 handles loading and controls, and its own video display processor draws the game and bezel. Select a game from the EverDrive menu and pick up your usual Mega Drive pad.
 
-**[Build your SD card files online](https://misterpezz82.github.io/EverLynx/EverLynx-Builder.html)** · [Download the offline builder](https://github.com/MisterPezz82/EverLynx/releases/download/v0.1/EverLynx-Builder.html) · [Release notes](https://github.com/MisterPezz82/EverLynx/releases/tag/v0.1)
+**[Build your SD card files online](https://misterpezz82.github.io/EverLynx/EverLynx-Builder.html)** · [Download the offline builder](https://github.com/MisterPezz82/EverLynx/releases/download/v0.2/EverLynx-Builder.html) · [Release notes](https://github.com/MisterPezz82/EverLynx/releases/tag/v0.2)
 
 **You must supply your own Lynx BIOS and games.** Neither is included. The builder runs locally in your browser. The BIOS never leaves your device.
 
@@ -53,6 +53,12 @@ Opening the menu pauses the core. Use Up and Down to pick a row and Left and Rig
 
 Landscape is 160 × 102 and portrait is 102 × 160. The earlier 2× option caused visible tearing and has been removed.
 
+## Game saves and settings
+
+Games with supported EEPROM save through their own menus or checkpoints. Keep the same filename and folder. **Save Settings** remembers menu choices for that game independently. Choose shared bezel and Turbo defaults in the builder. Existing per-game settings take priority.
+
+EverLynx supports 93C46, 56, 66, 76 and 86 in 8-bit and 16-bit modes. The header or a known raw cartridge mapping selects the chip. Games without save support still play as originally designed. AUDIN banking works with complete dual sets, including Alpine Games. [Storage details](EEPROM-TEST.md)
+
 ## Game notes
 
 | Game | Orientation | What we know |
@@ -65,10 +71,10 @@ Landscape is 160 × 102 and portrait is 102 × 160. The earlier 2× option cause
 | Double Dragon, Batman Returns | Landscape | Passed on the earlier direct-load test build |
 | Klax | Clockwise | Correct rotation on hardware with the earlier direct loader |
 | Rygar | Landscape | Played well on an earlier build |
-| RoadBlasters | Landscape | Car, grass and HUD colours improved in replay. Live retest pending |
-| Lexis, Raiden | Anticlockwise | Rotation entries included. Gameplay unconfirmed |
+| RoadBlasters | Landscape | Car, grass and HUD colours improved in replay.  |
+| Lexis, Raiden | Anticlockwise | Rotation entries included.  |
 
-The five hardware checks used the 509-entry loader before the rotating bezels were added. A startup check does not cover an entire playthrough. Expect some bugs in v0.1.
+Five games passed console checks with the direct loader. Simulation verified EEPROM writes, reads and recovery across resets in Normal and Turbo modes.
 
 | Clockwise · Classic | Anticlockwise · Midnight |
 | --- | --- |
@@ -87,9 +93,9 @@ The launcher and menu captures come from MAME with a simulated EverDrive interfa
 - The launcher recognises mixed-case extensions and detects a 64-byte LYNX header by its contents. Renamed headerless files are supported. The maximum payload is 512 KiB. Extract ZIPs first.
 - **Game won’t open?** Check that both handler folders contain all three files shown above, that you selected an extracted game and that your OS supports EDAPP.
 - **BIOS rejected?** The standard BIOS has SHA-1 `e4ed47fae31693e016b081c6bda48da5b70d7ccb`. The second recognised BIOS is experimental. Unknown images are rejected.
-- **HEADER LOAD** uses the header for bank layout. **DIRECT LOAD** checks raw payloads against a table of 509 checksums. These are file revisions, not 509 tested games. Unknown checksums use the EverDrive file-size query, which can fail or return to the menu on hardware. If this happens, report the game, exact file size and last message. A file with extra data after a known image can match the shorter image.
+- **HEADER LOAD** uses the header for bank layout. **DIRECT LOAD** checks raw payloads against a table of 510 checksums. These are file revisions, not 510 tested games. Unknown checksums use the EverDrive file-size query, which can fail or return to the menu on hardware. If this happens, report the game, exact file size and last message. A file with extra data after a known image can match the shorter image.
 - **VERSION** indicates an unexpected header version. **PADDED** means the loader rounded a raw image up in memory. Original files remain unchanged.
-- AUDIN bank switching, EEPROM, ComLynx, BS93 RAM loading, save states, rewind and cheats are unsupported. Saving menu preferences is separate from game saves.
+- LynxSD, ComLynx, BS93 RAM loading, save states, rewind and cheats are unsupported. Saving menu preferences is separate from game saves.
 - Keep filenames and paths stable when updating. Back up existing game data first.
 
 If you [report a problem](https://github.com/MisterPezz82/EverLynx/issues/new/choose), include the game revision, console model and region, EverDrive OS version, video connection, turbo setting and the last screen you saw. Please keep BIOS files, generated ZIPs and games out of bug reports.

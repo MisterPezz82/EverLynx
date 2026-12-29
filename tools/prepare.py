@@ -71,20 +71,24 @@ for f in ['lynxTop.vhd','memorymux.vhd']:
 # Secondary ROM bank shares the address shifter and counter. Prefetch both
 # bytes before releasing the cartridge bus. The common host layout is raw.
 p=dst/'lynxTop.vhd'
-s=p.read_text().replace('signal bank0size ', "signal page1 : std_logic_vector(15 downto 0) := (others=>'0');\n   signal bank0size ")
+s=p.read_text().replace('signal bank0size ', "signal audin_enable : std_logic := '0';\n   signal page1 : std_logic_vector(15 downto 0) := (others=>'0');\n   signal bank0size ")
 s=s.replace('bank1size      => x"0000"', 'bank1size      => page1')
 s=s.replace('\nbegin\n',"""
 begin
  process(clk) begin
   if rising_edge(clk) and romwrite_wren='1' then
-   if unsigned(romwrite_addr)=0 then page1<=(others=>'0');
+   if unsigned(romwrite_addr)=0 then
+    page1<=(others=>'0');
+    if romwrite_data=x"0100" then audin_enable<='1';else audin_enable<='0';end if;
    elsif unsigned(romwrite_addr)=6 then page1<=romwrite_data;end if;
   end if;
  end process;
 """,1)
 p.write_text(s)
 p=dst/'cart.vhd'
-s=p.read_text().replace('   signal cart_data ', """   signal second : std_logic := '0';
+s=p.read_text().replace('   signal cart_data ', """   signal audin_select, audin_last : std_logic := '0';
+   signal set_offset : unsigned(19 downto 0);
+   signal second : std_logic := '0';
    signal data1 : std_logic_vector(7 downto 0);
    signal next1,addr1 : unsigned(19 downto 0);
    signal cart_data """)
@@ -96,9 +100,10 @@ s=s.replace("            cart_data <= rom_byte;\n            readwait  <= '0';",
                if unsigned(bank1size)=0 then readwait<='0';
                else second<='1';rom_addr<=std_logic_vector(next1);rom_req<='1';end if;
             end if;""")
-s=s.replace('            cartShift      <= unsigned',"""            second<='0';
+s=s.replace('            cartShift      <= unsigned',"""            second<='0';audin_last<='0';
             cartShift      <= unsigned""")
-s=s.replace('               cart_addr_1 <= cart_addr;',"""               case bank1size is
+s=s.replace('               cart_addr_1 <= cart_addr;',"""               audin_last<=audin_select;
+               case bank1size is
                   when x"0100" => addr1<=resize(cartShift & cartCnt(7 downto 0),20);
                   when x"0200" => addr1<=resize(cartShift & cartCnt(8 downto 0),20);
                   when x"0400" => addr1<=resize(cartShift & cartCnt(9 downto 0),20);
@@ -106,7 +111,38 @@ s=s.replace('               cart_addr_1 <= cart_addr;',"""               case ba
                end case;
                cart_addr_1 <= cart_addr;""")
 s=s.replace("                  readwait  <= '1';","""                  readwait  <= '1';
-                  next1<=addr1+(resize(unsigned(bank0size),20) sll 8);""")
+                  next1<=set_offset+addr1+(resize(unsigned(bank0size),20) sll 8);""")
 s=s.replace("if (cart_strobe0 = '1' and", "if ((cart_strobe0 = '1' or (cart_strobe1='1' and unsigned(bank1size)/=0)) and")
 assert "next1<=" in s and "data1<=rom_byte" in s
 p.write_text(s)
+
+# Bring the cartridge counter and bidirectional AUDIN pin out to the mapper.
+for unit in ('cart','lynxTop'):
+ p=dst/(unit+'.vhd')
+ s=p.read_text()
+ i=s.index('(',s.index('   port',s.index('entity ')))+1
+ s=s[:i]+"""
+      ee_enable,ee_do : in std_logic;
+      ee_cs,ee_sk,ee_di : out std_logic;
+ """+s[i:]
+ if unit=='cart':
+  s=s.replace('ee_enable,ee_do : in std_logic;', 'audin_enable,ee_enable,ee_do : in std_logic;')
+  # Separate the output latch from EEPROM readback. Also invalidate a
+  # prefetched byte if IODAT changes without a counter/strobe change.
+  s=s.replace('cart_addr /= cart_addr_1 or', 'audin_select /= audin_last or cart_addr /= cart_addr_1 or')
+  s=s.replace("rom_addr  <= '0' & cart_addr;", "rom_addr <= std_logic_vector(set_offset+resize(unsigned(cart_addr),20));")
+  s=s.replace("IODAT_readback(4) <= Reg_IODAT(4) when (Reg_IODIR(4) = '1') else '1';","""IODAT_readback(4) <= Reg_IODAT(4) when Reg_IODIR(4)='1' else ee_do when ee_enable='1' else '1';
+   audin_select <= audin_enable and Reg_IODAT(4);
+   set_offset <= (resize(unsigned(bank0size)+unsigned(bank1size),20) sll 8)
+                 when audin_select='1' else (others=>'0');
+   ee_di <= Reg_IODIR(4) and Reg_IODAT(4);
+   ee_cs <= cartCnt(7);
+   ee_sk <= cartCnt(1);""")
+  s=s.replace("cart_strobe1='1' and unsigned(bank1size)/=0","cart_strobe1='1' and (unsigned(bank1size)/=0 or ee_enable='1')")
+  assert 'ee_sk <=' in s
+ else:
+  i=s.index('(',s.index('port map',s.index('icart : entity')))+1
+  s=s[:i]+"""
+      audin_enable=>audin_enable,ee_enable=>ee_enable,ee_do=>ee_do,ee_cs=>ee_cs,ee_sk=>ee_sk,ee_di=>ee_di,
+ """+s[i:]
+ p.write_text(s)

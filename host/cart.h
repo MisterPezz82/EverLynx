@@ -49,6 +49,10 @@ static inline const char *parse_cart(Cart *c,const volatile u8 *p,u32 len){
  }
  return 0;
 }
+static inline u16 eeprom_kind(u8 flags){
+ u16 chip=flags&7;
+ return !(flags&0x78) && chip>=1 && chip<=5 ? chip|((flags&128)>>4) : 0;
+}
 static inline void identify_cart(Cart *c,u32 crc){
  c->crc=crc;c->automatic=c->rotation<=2?c->rotation:0;
  for(u16 i=0;i<sizeof games/sizeof *games;i++){
@@ -63,6 +67,9 @@ static inline void identify_cart(Cart *c,u32 crc){
  c->padded=((u32)c->page0+c->page1)<<8;
  if(c->padded<c->bytes)c->padded=c->bytes;
  if(c->bytes<c->padded)c->warnings|=PAD_WARN;
- if(c->audin)c->warnings|=AUDIN_WARN;
- if(c->eeprom)c->warnings|=EEPROM_WARN;
+ // Only expose the upper half if the payload contains BOTH complete sets.
+ if(c->audin && c->bytes!=((u32)(c->page0+c->page1)<<9)){
+  c->warnings|=AUDIN_WARN;c->audin=0;
+ }
+ if(c->eeprom && !eeprom_kind(c->eeprom))c->warnings|=EEPROM_WARN;
 }

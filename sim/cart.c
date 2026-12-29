@@ -26,6 +26,8 @@ static Cart load(const char *file,u8 *p,u32 len){
  return c;
 }
 int main(void){
+ for(int n=1;n<=5;n++)assert(eeprom_kind(n)==n && eeprom_kind(n|128)==(n|8));
+ assert(!eeprom_kind(0)&&!eeprom_kind(6)&&!eeprom_kind(0x41)&&!eeprom_kind(0xff));
  assert(cart_match(131072,0x7f0ec7ad));
  assert(cart_match(262144,0x139f301d));
  assert(cart_match(524288,0x2393135f));
@@ -56,16 +58,27 @@ int main(void){
  assert(a.page0==1024 && a.padded==262144 && (a.warnings&PAD_WARN));
  image[5]=2;image[7]=1;image[8]=2;image[58]=2;image[59]=3;image[60]=1;image[63]=42;
  b=load("dual.LYX",image,196608+64);
- assert(b.page0==512 && b.page1==256 && b.audin==1 && b.spare[2]==42);
- assert(b.automatic==ANTICLOCKWISE && b.warnings==(VERSION_WARN|AUDIN_WARN|EEPROM_WARN));
+ assert(b.page0==512 && b.page1==256 && b.audin==0 && b.spare[2]==42);
+ assert(b.automatic==ANTICLOCKWISE && b.warnings==(VERSION_WARN|AUDIN_WARN));
+ b=load("two.lnx",image,393216+64);
+ assert(b.audin && !(b.warnings&AUDIN_WARN) && b.page1==256);
+ assert(parse_cart(&b,image,393216+63));
+ image[5]=4;image[7]=0;image[8]=1;
+ b=load("alpine.lyx",image,524288+64);
+ assert(b.audin && b.eeprom==1 && !b.warnings && b.page0==1024);
+ image[59]=0;assert(parse_cart(&b,image,524288+64));
+ assert(cart_match(524288,0x6be0e860)&&cart_match(524288,0x95a1ea09));
+ puts("PASS AUDIN sizes, partial image guard and paired sets");
  puts("PASS mixed extensions, CRC, fields, sizes, padding and malformed input");
+ image[5]=2;image[7]=1;image[59]=3;
+ b=load("dual.LYX",image,196608+64);
  const u32 keys[]={0x7f0ec7ad,0xdcd723e3,0xac564baa,0xa53649f1,0x4d5d94f4,
   0x97501709,0x0271b6e9,0x006fd398,0xbcd10c3a,0x689f31a4,0x95a1ea09,0x6be0e860,0xbb27e6f0};
  for(int i=0;i<13;i++){
-  a=load("game.lnx",image+64,131072);
+  a=load("game.lnx",image+64,i==10||i==11?524288:131072);
   identify_cart(&a,keys[i]);
   assert(a.automatic==(i<5?CLOCKWISE:i<10?ANTICLOCKWISE:0));
-  if(i>=10)assert(a.page0==1024 && a.padded==262144 && a.audin==(i!=12) && a.eeprom==(i!=12));
+  if(i>=10)assert(a.page0==1024 && a.padded==(i==12?262144:524288) && a.audin==(i!=12) && a.eeprom==(i!=12));
   if(i<10){
    b.rotation=i<5?2:1;identify_cart(&b,keys[i]);
    assert(b.automatic==a.automatic);
@@ -74,6 +87,11 @@ int main(void){
  identify_cart(&b,0x95a1ea09);assert(b.page0==512);
  b.rotation=7;identify_cart(&b,0);assert(!b.automatic);
  Controls s={0};
+ core_options(&s,0x3231);restore(&s,0xffff,CLOCKWISE);
+ assert(s.bezel==2 && s.turbo==1 && s.orientation==CLOCKWISE);
+ restore(&s,0xa5f0,CLOCKWISE);assert(!s.bezel && !s.turbo);
+ core_options(&s,0x3030);assert(!s.bezel && !s.turbo);
+ puts("PASS core defaults and per-game override");
  restore(&s,0xa5f0,CLOCKWISE);assert(s.orientation==CLOCKWISE && s.choice==AUTO);
  restore(&s,0xa5d2,ANTICLOCKWISE);assert(s.orientation==CLOCKWISE);
  restore(&s,0xa596,CLOCKWISE);assert(s.orientation==0 && s.choice==FORCE_NONE);
