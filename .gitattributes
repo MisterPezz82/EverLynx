@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.tiles binary
+*.map binary
+*.cram binary
+*.png binary

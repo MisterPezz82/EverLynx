@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EverLynx • Atari Lynx on Mega Drive</title>
+<meta name="description" content="Play Atari Lynx games on Mega Drive and Genesis with the Mega EverDrive Pro. Build both SD card handlers locally with your own BIOS.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111113;color:#f6f4ee;font:17px/1.55 system-ui,sans-serif}
+main{width:90%;max-width:1040px;margin:auto}
+nav,footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:24px 0;border-bottom:1px solid #38383b}
+nav b,small,summary,dt{font:bold 13px/1.55 monospace;letter-spacing:.09em;text-transform:uppercase}
+a{color:#ffc242;text-underline-offset:4px}
+nav a,footer{font-size:14px}
+header,section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6%;align-items:center;padding:62px 0;border-bottom:1px solid #38383b}
+h1{font:italic 1000 clamp(42px,7.1vw,82px)/1 Arial,sans-serif;letter-spacing:-.075em;margin:14px 0 18px;text-shadow:0 5px #633719}
+em,small,dt{color:#ffb526}h2{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.03em;margin:12px 0}
+p,li,dd,figcaption,footer{color:#c2c1c6}li{padding-left:6px;margin:.6em 0}li::marker{color:#ffba37;font-weight:bold}
+ol{padding-left:1.4rem}figure{margin:0}img{width:100%;display:block;image-rendering:pixelated;background:black}
+figcaption{font-size:13px;margin-top:10px}header figure{position:relative}header figure:before{content:"";position:absolute;left:0;right:0;top:-14px;height:5px;background:#ffad12;box-shadow:0 7px #ee541c}
+.actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:26px;font-weight:700;font-size:15px}
+.primary{display:inline-block;background:#ffb526;text-decoration:none;color:#141413;padding:13px 18px;border-radius:5px}
+.primary:hover{background:#ffd36b}dd{margin:4px 0 16px}footer{border:0;flex-wrap:wrap}
+@media(max-width:730px){header,section{grid-template-columns:minmax(0,1fr);padding:34px 0;gap:34px}h1{font-size:13.7vw}section figure{order:2}nav b{letter-spacing:0}body{font-size:16px}}
+</style>
+<main>
+<nav><b>Pezz82 &nbsp; / &nbsp; EverLynx</b><a href="#setup">Installation</a></nav>
+<header>
+<div><small>v0.1 · First public release</small>
+<h1>EVER<em>LYNX</em></h1>
+<h2>Atari Lynx on your Mega Drive.</h2>
+<p>Play your Lynx collection on a Mega Drive or Genesis with a <strong>Mega EverDrive Pro</strong>. The cartridge FPGA runs the Lynx core. Your console draws the picture.</p>
+<div class="actions"><a class="primary" href="EverLynx-Builder.html">Build SD card files →</a><a href="EverLynx-Builder.html" download>Download offline builder</a></div></div>
+<figure><img src="images/classic.png" width="320" alt="RoadBlasters framed by the Classic Lynx bezel"><figcaption>Classic bezel · RoadBlasters frame replay through the Mega Drive display code in MAME.</figcaption></figure>
+</header>
+<section id="setup">
+<figure><img src="images/loading.png" alt="Gold EverLynx wordmark and cartridge mascot on the loading screen"><figcaption>EverLynx launcher · MAME capture</figcaption></figure>
+<div><small>Getting started</small><h2>One ZIP for both formats</h2>
+<ol><li><strong>BIOS and games are not included.</strong> Open the builder and select your own extracted 512-byte Lynx BIOS (lynxboot.img). It stays on your device.</li>
+<li>Download and extract EverLynx-SD.zip. Copy lnx and lyx from the extracted MEGA/edapp folder into MEGA/edapp on your SD card.</li>
+<li>Copy your extracted .lnx and .lyx games outside MEGA. Choose a game in the EverDrive menu.</li></ol>
+<p>Keep the generated ZIP private. It contains your BIOS. <a href="https://github.com/MisterPezz82/EverLynx#get-playing">Step-by-step guide</a></p></div>
+</section>
+<section><div><small>Three or six buttons</small><h2>Set up each game</h2>
+<p>Press Z or hold A alone on a three-button pad. Use the D-pad to change options, B on Save Settings to remember them and Start to resume.</p>
+<dl><dt>Orientation</dt><dd>Auto checks the game database and header. You can also turn the picture manually. The D-pad follows it.</dd>
+<dt>Bezel</dt><dd>Choose Classic, Midnight or Off. The picture stays at native resolution.</dd>
+<dt>Controls</dt><dd>B and C are Lynx A and B. Use X and Y for the option buttons, or hold A with Left or Right. Start pauses.</dd></dl></div>
+<figure><img src="images/menu.png" alt="EverLynx menu with Auto orientation"><figcaption>In-game settings · MAME capture</figcaption></figure></section>
+<section><figure><img src="images/off.png" alt="RoadBlasters at native resolution without a bezel"><figcaption>Bezel Off · MAME frame replay</figcaption></figure>
+<div><small>Test status</small><h2>What’s been tested?</h2><p>Gauntlet, Blue Lightning, NFL Football, Ninja Gaiden III and Centipede passed console checks with the new loader. The rotating shells were tested in simulation. <a href="https://github.com/MisterPezz82/EverLynx#game-notes">Game notes and limitations</a></p>
+<p>Cartridges up to 512 KiB are supported. EEPROM, AUDIN switching, ComLynx and save states are unavailable.</p></div></section>
+<section><figure><img src="images/cw.png" alt="Clockwise Classic shell with D-pad above the display"><figcaption>Clockwise · Classic</figcaption></figure><figure><img src="images/night.png" alt="Anticlockwise Midnight shell with the D-pad below"><figcaption>Anticlockwise · Midnight</figcaption></figure><p style="grid-column:1/-1">Portrait bezel previews use a flat test colour in MAME. The game occupies the centre.</p></section>
+<footer>Independent project by Pezz82 · Built on Robert Peip’s MiSTer Lynx core<a href="EverLynx-Builder.html">Open builder</a></footer>
+</main></html>

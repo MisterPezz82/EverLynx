@@ -1,0 +1,16 @@
+build/
+*.lnx
+*.lyx
+*.img
+*.rom
+*.bin
+*.zip
+*.rbf
+*.sof
+*.vcd
+app.md
+__pycache__/
+*.log
+*.elf
+*.o
+pixels_sim
